@@ -8,12 +8,12 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.subsystems.DrivetrainSubsystem;
+import frc.robot.subsystems.SwerveDriveSubsystem;
 import java.util.function.Supplier;
 
 public class TeleopCmd extends Command {
   /** Creates a new TeleopCmd. */
-  private final DrivetrainSubsystem driveSub;
+  private final SwerveDriveSubsystem swerve;
   // Create a controller object
   private final Joystick controller = new Joystick(DriveConstants.kDrveControllerPort);
 
@@ -21,10 +21,10 @@ public class TeleopCmd extends Command {
   private double speedTurn;
   private Supplier<Boolean> fieldOrient;
 
-  public TeleopCmd(DrivetrainSubsystem drives, Supplier<Boolean> fieldOrient) {
-    driveSub = drives;
+  public TeleopCmd(SwerveDriveSubsystem swerve, Supplier<Boolean> fieldOrient) {
+    this.swerve = swerve;
     this.fieldOrient = fieldOrient;
-    addRequirements(driveSub);
+    addRequirements(swerve);
     // Use addRequirements() here to declare subsystem dependencies.
   }
 
@@ -47,24 +47,11 @@ public class TeleopCmd extends Command {
 
     // If statements shifted to here so that every time execute runs (20 times a second) so that it
     // gets a fresh value to hand in
-    switch (driveSub.getDropDown()) {
-      case DriveConstants.high:
-        speedDrive = DriveConstants.kSpeedHighDrive;
-        speedTurn = DriveConstants.kSpeedHighTurn;
-
-      case DriveConstants.low:
-        speedDrive = DriveConstants.kSpeedSlowDrive;
-        speedTurn = DriveConstants.kSpeedSlowTurn;
-
-      case DriveConstants.medium:
-      default:
-        speedDrive = DriveConstants.kMaxSpeedMetersPerSecond;
-        speedTurn = DriveConstants.kMaxAngularSpeed;
-    }
+    
     if (!fieldOrient.get()) {
-      driveSub.fieldDrive(ContY, ContX, ContRotate, speedTurn, speedDrive);
+      swerve.fieldDrive(ContY, ContX, ContRotate, speedTurn, speedDrive);
     } else {
-      driveSub.robotDrive(ContY, ContX, ContRotate, speedTurn, speedDrive);
+      swerve.robotDrive(ContY, ContX, ContRotate, speedTurn, speedDrive);
     }
   }
 
