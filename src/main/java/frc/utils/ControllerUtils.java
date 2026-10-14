@@ -4,10 +4,12 @@
 
 package frc.utils;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.DriveConstants;
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
 
 // Class to get button inputs from Joystick Library/Controllers
 public class ControllerUtils {
@@ -74,7 +76,8 @@ public class ControllerUtils {
   /**
    * Sub-method of acquiring boolean of controller D-Pad buttons
    *
-   * @param angle degree on the D-Pad to be checked (Pulled from FRC Driver Station)
+   * @param angle degree on the D-Pad to be checked (Pulled from FRC Driver Station). 0 is up,
+   *     continues clockwise (90 is right, etc)
    * @param joystick Controller of which the button is located, use Enum in constants
    */
   public Trigger POVsupplier(int angle, DriveConstants.joysticks joystick) {
@@ -87,6 +90,57 @@ public class ControllerUtils {
       Trigger mybutton = new Trigger(bsup);
       return mybutton;
     }
+  }
+
+  /**
+   * Sub-method of acquiring boolean of whether a trigger is pressed to turn into a boolean
+   * supplier, `() -> TrigSupplier(1, 0.2, DriveConstants.joysticks.OPERATOR)
+   *
+   * @param axisnum Number associated with trigger axis (Pulled from FRC Driver Station)
+   * @param deadzone How much input should be ignored to prevent accidental press (ex. 0.2)
+   * @param joystick Controller of which the button is located, use Enum in constants
+   */
+  public boolean getTriggerButton(int axisnum, double deadzone, DriveConstants.joysticks joystick) {
+    Joystick controller;
+    if (joystick == DriveConstants.joysticks.DRIVER) {
+      controller = new Joystick(DriveConstants.kDrveControllerPort);
+    } else {
+      controller = new Joystick(DriveConstants.kOperControllerPort);
+    }
+    double value =
+        Math.abs(
+            MathUtil.applyDeadband(controller.getRawAxis(axisnum), DriveConstants.deadzoneDriver));
+    if (value > 0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public Trigger triggerSupplier(int axisnum, double deadzone, DriveConstants.joysticks joystick) {
+    if (joystick == DriveConstants.joysticks.DRIVER) {
+      BooleanSupplier bsup = () -> getTriggerButton(axisnum, deadzone, joystick);
+      Trigger mybutton = new Trigger(bsup);
+      return mybutton;
+    } else {
+      BooleanSupplier bsup = () -> getTriggerButton(axisnum, deadzone, joystick);
+      Trigger mybutton = new Trigger(bsup);
+      return mybutton;
+    }
+  }
+
+  public DoubleSupplier getTriggerValue(
+      int axisnum, double deadzone, DriveConstants.joysticks joystick) {
+    Joystick controller;
+    if (joystick == DriveConstants.joysticks.DRIVER) {
+      controller = new Joystick(DriveConstants.kDrveControllerPort);
+    } else {
+      controller = new Joystick(DriveConstants.kOperControllerPort);
+    }
+    double value =
+        Math.abs(
+            MathUtil.applyDeadband(controller.getRawAxis(axisnum), DriveConstants.deadzoneDriver));
+    return (() -> value);
   }
 
   public double inchesToMeters(double inches) {

@@ -7,14 +7,12 @@ package frc.robot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.auto.*;
+// import frc.robot.auto.*;
 // import frc.robot.auto.plans.*;
-import frc.robot.commands.TeleopCmd;
 import frc.robot.subsystems.SwerveDriveSubsystem;
 import frc.utils.ControllerUtils;
+import yams.mechanisms.swerve.utility.SwerveInputStream;
 
 public class RobotContainer {
   // Controller Utils Instance
@@ -32,17 +30,27 @@ public class RobotContainer {
   Command auto;
 
   // Subsystems
-  private final DrivetrainSubsystem drivetrain = new DrivetrainSubsystem();
+  private final SwerveDriveSubsystem swerve = new SwerveDriveSubsystem();
 
   // Commands
-  private final TeleopCmd teleopCmd =
-      new TeleopCmd(
-          drivetrain,
-          () -> cutil.Boolsupplier(Controllers.ps4_LB, DriveConstants.joysticks.DRIVER));
+
+  private final SwerveInputStream driveStream =
+      swerve
+          .getAngularVelocityStream(
+              cutil.getTriggerValue(Controllers.xbox_lx, 0, DriveConstants.joysticks.DRIVER),
+              cutil.getTriggerValue(Controllers.xbox_ly, 0, DriveConstants.joysticks.DRIVER),
+              cutil.getTriggerValue(Controllers.xbox_rx, 0, DriveConstants.joysticks.DRIVER))
+          .withControllerHeadingAxis(
+              cutil.getTriggerValue(Controllers.xbox_lx, 0, DriveConstants.joysticks.DRIVER),
+              cutil.getTriggerValue(Controllers.xbox_ly, 0, DriveConstants.joysticks.DRIVER))
+          .withHeadingControl(
+              () -> cutil.Boolsupplier(Controllers.xbox_lb, DriveConstants.joysticks.DRIVER))
+          .withDeadband(0.05)
+          .withAllianceRelativeControl();
 
   public RobotContainer() {
     // Declare default command during Teleop Period as TeleopCmd(Driving Command)
-    drivetrain.setDefaultCommand(teleopCmd);
+    swerve.setDefaultCommand(swerve.drive(driveStream));
 
     // Add Auto options to dropdown and push to dashboard
     m_chooser.setDefaultOption("Auto[Rename Me]", auto1);
@@ -63,9 +71,7 @@ public class RobotContainer {
     // Configure buttons
     // Prior Reference:
     // https://github.com/OysterRiverOverdrive/Charged-Up-2023-Atlas_Chainsaw/blob/main/src/main/java/frc/robot/RobotContainer.java
-    cutil
-        .supplier(Controllers.ps4_RB, DriveConstants.joysticks.DRIVER)
-        .onTrue(new InstantCommand(() -> drivetrain.zeroHeading()));
+    cutil.supplier(Controllers.xbox_rb, DriveConstants.joysticks.DRIVER).onTrue(swerve.zeroGyro());
   }
 
   public Command getAutonomousCommand() {
@@ -92,10 +98,10 @@ public class RobotContainer {
         break;
     }
     // Create sequential command with the wait command first then run selected auto
-    auto =
-        new SequentialCommandGroup(
-            new BeginSleepCmd(drivetrain, SmartDashboard.getNumber("Auto Wait Time (Sec)", 0)),
-            auto);
+    // auto =
+    //     new SequentialCommandGroup(
+    //         new BeginSleepCmd(drivetrain, SmartDashboard.getNumber("Auto Wait Time (Sec)", 0)),
+    //         auto);
     return auto;
   }
 }
