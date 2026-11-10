@@ -26,6 +26,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.DriveConstants;
+import frc.robot.Controllers;
+import frc.utils.ControllerUtils;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.function.DoubleSupplier;
@@ -41,6 +45,8 @@ import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity;
 import yams.telemetry.SwerveDriveTelemetryConfig;
 
 public class SwerveDriveSubsystem extends SubsystemBase {
+
+  private final ControllerUtils cutil = new ControllerUtils();
 
   /**
    * Constraints used when pathfinding to a point with PathPlanner, matching the defaults configured
@@ -221,6 +227,10 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    * @return
    */
   public Command drive(SwerveInputStream stream) {
+    SmartDashboard.putNumber("x speed?", ChassisSpeeds.fromFieldRelativeSpeeds(
+                stream.get(), new Rotation2d(drive.getGyroAngle())).vxMetersPerSecond);
+    SmartDashboard.putNumber("gyro angle", drive.getGyroAngle().in(Degree));
+    SmartDashboard.putNumber("streamspeed", stream.get().vxMetersPerSecond);
     return drive.drive(
         () ->
             ChassisSpeeds.fromFieldRelativeSpeeds(
