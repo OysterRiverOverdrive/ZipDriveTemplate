@@ -124,7 +124,6 @@ public final class Constants {
     public static final int kDriveX = 0;
     public static final int kDriveY = 1;
     public static final int kDriveRotate = 4;
-    public static final double deadzoneDriver = 0.12;
 
     public enum joysticks {
       DRIVER,

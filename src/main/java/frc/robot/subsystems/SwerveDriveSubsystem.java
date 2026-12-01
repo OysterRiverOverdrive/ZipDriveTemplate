@@ -58,6 +58,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
           DegreesPerSecond.of(540), DegreesPerSecondPerSecond.of(720));
 
   private SwerveDrive drive;
+  private SwerveInputStream stream;
   private AHRS gyro;
   private AHRS m_gyro = new AHRS(NavXComType.kUSB1);
 
@@ -227,10 +228,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    * @return
    */
   public Command drive(SwerveInputStream stream) {
-    SmartDashboard.putNumber("x speed?", ChassisSpeeds.fromFieldRelativeSpeeds(
-                stream.get(), new Rotation2d(drive.getGyroAngle())).vxMetersPerSecond);
-    SmartDashboard.putNumber("gyro angle", drive.getGyroAngle().in(Degree));
-    SmartDashboard.putNumber("streamspeed", stream.get().vxMetersPerSecond);
+    this.stream = stream;
     return drive.drive(
         () ->
             ChassisSpeeds.fromFieldRelativeSpeeds(
@@ -279,6 +277,13 @@ public class SwerveDriveSubsystem extends SubsystemBase {
 
   public void periodic() {
     drive.updateTelemetry();
+
+    if (stream != null) {
+      SmartDashboard.putNumber("x speed?", ChassisSpeeds.fromFieldRelativeSpeeds(
+                  stream.get(), new Rotation2d(drive.getGyroAngle())).vxMetersPerSecond);
+      SmartDashboard.putNumber("gyro angle", drive.getGyroAngle().in(Degree));
+      SmartDashboard.putNumber("streamspeed", stream.get().vxMetersPerSecond);
+    }
   }
 
   public void simulationPeriodic() {

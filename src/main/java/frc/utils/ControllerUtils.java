@@ -109,7 +109,7 @@ public class ControllerUtils {
     }
     double value =
         Math.abs(
-            MathUtil.applyDeadband(controller.getRawAxis(axisnum), DriveConstants.deadzoneDriver));
+            MathUtil.applyDeadband(controller.getRawAxis(axisnum), deadzone));
     if (value > 0) {
       return true;
     } else {
@@ -139,7 +139,7 @@ public class ControllerUtils {
     }
     double value =
         Math.abs(
-            MathUtil.applyDeadband(controller.getRawAxis(axisnum), DriveConstants.deadzoneDriver));
+            MathUtil.applyDeadband(controller.getRawAxis(axisnum), deadzone));
     return (() -> value);
   }
 

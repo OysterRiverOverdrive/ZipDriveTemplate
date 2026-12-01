@@ -37,16 +37,13 @@ public class RobotContainer {
   private final SwerveInputStream driveStream =
       swerve
           .getAngularVelocityStream(
-              cutil.getTriggerValue(Controllers.xbox_lx, 0, DriveConstants.joysticks.DRIVER),
-              cutil.getTriggerValue(Controllers.xbox_ly, 0, DriveConstants.joysticks.DRIVER),
-              cutil.getTriggerValue(Controllers.xbox_rx, 0, DriveConstants.joysticks.DRIVER))
-          .withControllerHeadingAxis(
-              cutil.getTriggerValue(Controllers.xbox_lx, 0, DriveConstants.joysticks.DRIVER),
-              cutil.getTriggerValue(Controllers.xbox_ly, 0, DriveConstants.joysticks.DRIVER))
-          .withHeadingControl(
+              cutil.getTriggerValue(Controllers.xbox_lx, 0.05, DriveConstants.joysticks.DRIVER),
+              cutil.getTriggerValue(Controllers.xbox_ly, 0.05, DriveConstants.joysticks.DRIVER),
+              cutil.getTriggerValue(Controllers.xbox_rx, 0.05, DriveConstants.joysticks.DRIVER))
+          .withRobotRelative(
               () -> cutil.Boolsupplier(Controllers.xbox_lb, DriveConstants.joysticks.DRIVER))
-          .withDeadband(0.05)
-          .withAllianceRelativeControl();
+          .withAllianceRelativeControl(
+              () -> !cutil.Boolsupplier(Controllers.xbox_lb, DriveConstants.joysticks.DRIVER));
 
   public RobotContainer() {
     // Declare default command during Teleop Period as TeleopCmd(Driving Command)
