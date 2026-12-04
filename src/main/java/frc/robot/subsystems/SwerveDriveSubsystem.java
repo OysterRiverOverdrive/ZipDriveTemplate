@@ -26,10 +26,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants.DriveConstants;
-import frc.robot.Controllers;
 import frc.utils.ControllerUtils;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.function.DoubleSupplier;
@@ -59,6 +56,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
 
   private SwerveDrive drive;
   private SwerveInputStream stream;
+  private DoubleSupplier xval;
   private AHRS gyro;
   private AHRS m_gyro = new AHRS(NavXComType.kUSB1);
 
@@ -227,8 +225,9 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    * @param stream Control stick inputs
    * @return
    */
-  public Command drive(SwerveInputStream stream) {
+  public Command drive(SwerveInputStream stream, DoubleSupplier xval) {
     this.stream = stream;
+    this.xval = xval;
     return drive.drive(
         () ->
             ChassisSpeeds.fromFieldRelativeSpeeds(
@@ -279,10 +278,13 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     drive.updateTelemetry();
 
     if (stream != null) {
-      SmartDashboard.putNumber("x speed?", ChassisSpeeds.fromFieldRelativeSpeeds(
-                  stream.get(), new Rotation2d(drive.getGyroAngle())).vxMetersPerSecond);
+      SmartDashboard.putNumber(
+          "x speed?",
+          ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), new Rotation2d(drive.getGyroAngle()))
+              .vxMetersPerSecond);
       SmartDashboard.putNumber("gyro angle", drive.getGyroAngle().in(Degree));
       SmartDashboard.putNumber("streamspeed", stream.get().vxMetersPerSecond);
+      SmartDashboard.putNumber("x control val", xval.getAsDouble());
     }
   }
 

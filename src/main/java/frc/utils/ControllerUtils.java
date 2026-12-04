@@ -107,9 +107,7 @@ public class ControllerUtils {
     } else {
       controller = new Joystick(DriveConstants.kOperControllerPort);
     }
-    double value =
-        Math.abs(
-            MathUtil.applyDeadband(controller.getRawAxis(axisnum), deadzone));
+    double value = Math.abs(MathUtil.applyDeadband(controller.getRawAxis(axisnum), deadzone));
     if (value > 0) {
       return true;
     } else {
@@ -137,10 +135,7 @@ public class ControllerUtils {
     } else {
       controller = new Joystick(DriveConstants.kOperControllerPort);
     }
-    double value =
-        Math.abs(
-            MathUtil.applyDeadband(controller.getRawAxis(axisnum), deadzone));
-    return (() -> value);
+    return (() -> MathUtil.applyDeadband(controller.getRawAxis(axisnum), deadzone));
   }
 
   public double inchesToMeters(double inches) {

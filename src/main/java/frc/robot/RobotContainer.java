@@ -47,7 +47,7 @@ public class RobotContainer {
 
   public RobotContainer() {
     // Declare default command during Teleop Period as TeleopCmd(Driving Command)
-    swerve.setDefaultCommand(swerve.drive(driveStream));
+    swerve.setDefaultCommand(swerve.drive(driveStream, cutil.getTriggerValue(Controllers.xbox_rx, 0.05, DriveConstants.joysticks.DRIVER)));
 
     // Add Auto options to dropdown and push to dashboard
     m_chooser.setDefaultOption("Auto[Rename Me]", auto1);
