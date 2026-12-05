@@ -3,6 +3,7 @@ plugins {
     id "edu.wpi.first.GradleRIO" version "2026.2.1"
     id 'com.diffplug.spotless' version '8.2.0'
     id "com.peterabeles.gversion" version "1.10.3"
+    id "idea"
 }
 
 java {
@@ -109,6 +110,68 @@ jar {
 deployArtifact.jarTask = jar
 wpi.java.configureExecutableTasks(jar)
 wpi.java.configureTestTasks(test)
+
+// IDE source download configuration
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+if (plugins.hasPlugin('eclipse')) {
+    eclipse {
+        classpath {
+            downloadSources = true
+            downloadJavadoc = true
+        }
+    }
+}
+
+tasks.register("downloadSources") {
+    description = "Downloads source JARs for vendordeps and project dependencies."
+    group = "ide"
+    doLast {
+        def componentIds = []
+        configurations.findAll { it.canBeResolved }.each { config ->
+            try {
+                config.incoming.resolutionResult.allDependencies.each { dep ->
+                    if (dep instanceof org.gradle.api.artifacts.result.ResolvedDependencyResult) {
+                        componentIds << dep.selected.id
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        componentIds = componentIds.unique()
+
+        def result = dependencies.createArtifactResolutionQuery()
+            .forComponents(componentIds)
+            .withArtifacts(org.gradle.jvm.JvmLibrary, org.gradle.language.base.artifact.SourcesArtifact)
+            .execute()
+
+        def resolvedCount = 0
+        def noSources = []
+        for (component in result.resolvedComponents) {
+            def sources = component.getArtifacts(org.gradle.language.base.artifact.SourcesArtifact)
+            if (sources.isEmpty()) {
+                noSources << component.id.displayName
+            } else {
+                sources.each { artifact ->
+                    if (artifact instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult) {
+                        resolvedCount++
+                    } else {
+                        noSources << component.id.displayName
+                    }
+                }
+            }
+        }
+        println "Downloaded/verified ${resolvedCount} source JAR(s)."
+        if (!noSources.isEmpty()) {
+            println "Note: ${noSources.size()} component(s) have no published source JAR (typically native/JNI zips)."
+        }
+    }
+}
 
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {
