@@ -13,8 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * SwerveConfigTest validates that the YAGSL deploy configuration meets both
- * library directory requirements and physical/tuning sanity thresholds.
+ * SwerveConfigTest validates that the YAGSL deploy configuration meets both library directory
+ * requirements and physical/tuning sanity thresholds.
  */
 public class SwerveConfigTest {
 
@@ -32,12 +32,21 @@ public class SwerveConfigTest {
     File pidfFile = new File(modulesDir, "pidfproperties.json");
     File physFile = new File(modulesDir, "physicalproperties.json");
 
-    assertTrue(swerveFile.exists(), "\n[FAIL] Missing file: " + swerveFile.getPath()
-        + "\n-> ACTION: YAGSL requires swervedrive.json in src/main/deploy/swerve/base/");
-    assertTrue(pidfFile.exists(), "\n[FAIL] Missing file: " + pidfFile.getPath()
-        + "\n-> ACTION: YAGSL requires modules/pidfproperties.json");
-    assertTrue(physFile.exists(), "\n[FAIL] Missing file: " + physFile.getPath()
-        + "\n-> ACTION: YAGSL requires modules/physicalproperties.json");
+    assertTrue(
+        swerveFile.exists(),
+        "\n[FAIL] Missing file: "
+            + swerveFile.getPath()
+            + "\n-> ACTION: YAGSL requires swervedrive.json in src/main/deploy/swerve/base/");
+    assertTrue(
+        pidfFile.exists(),
+        "\n[FAIL] Missing file: "
+            + pidfFile.getPath()
+            + "\n-> ACTION: YAGSL requires modules/pidfproperties.json");
+    assertTrue(
+        physFile.exists(),
+        "\n[FAIL] Missing file: "
+            + physFile.getPath()
+            + "\n-> ACTION: YAGSL requires modules/physicalproperties.json");
 
     swerveDriveJson = mapper.readTree(swerveFile);
     pidfPropertiesJson = mapper.readTree(pidfFile);
@@ -61,28 +70,28 @@ public class SwerveConfigTest {
   }
 
   @Test
-  @DisplayName("Verify NEO 550 azimuth is not configured with 1:1 gear ratio")
-  void testAzimuthGearRatioNotOneToOneForNeo550() throws IOException {
+  @DisplayName("Verify NEO 550 azimuth has sufficient gear reduction")
+  void testAzimuthGearRatioHasSufficientReductionForNeo550() throws IOException {
     double angleGearRatio =
         physicalPropertiesJson.path("gearing").path("angle").path("gearRatio").asDouble(1.0);
 
     for (JsonNode modNode : swerveDriveJson.path("modules")) {
       File modFile = new File(modulesDir, modNode.asText());
-      assertTrue(modFile.exists(), "\n[FAIL] Referenced module file not found: " + modFile.getPath());
+      assertTrue(
+          modFile.exists(), "\n[FAIL] Referenced module file not found: " + modFile.getPath());
       JsonNode moduleJson = mapper.readTree(modFile);
 
       String angleType = moduleJson.path("angle").path("type").asText();
       if (angleType.toLowerCase().contains("neo550")) {
-        assertNotEquals(
-            1.0,
-            angleGearRatio,
+        assertTrue(
+            angleGearRatio >= 20.0,
             String.format(
-                "\n[PROBLEM] In modules/physicalproperties.json, 'gearing.angle.gearRatio' is set to 1.0,"
+                "\n[PROBLEM] In modules/physicalproperties.json, 'gearing.angle.gearRatio' is set to %.2f,"
                     + "\n          but module '%s' uses a NEO 550 motor ('%s')."
-                    + "\n[WHY] A NEO 550 has very low stall torque and physically cannot steer a swerve wheel without gear reduction."
-                    + "\n      REV MAXSwerve steering ratio is 94.24:1 (or 46.42:1 on some variants)."
+                    + "\n[WHY] A NEO 550 has very low stall torque and physically cannot steer a swerve wheel without significant reduction."
+                    + "\n      A ratio of %.2f is far too low. REV MAXSwerve steering ratio is typically 94.24:1 (or 46.42:1 on some variants)."
                     + "\n[ACTION] Open src/main/deploy/swerve/base/modules/physicalproperties.json and set 'gearing.angle.gearRatio' to 94.24.\n",
-                modNode.asText(), angleType));
+                angleGearRatio, modNode.asText(), angleType, angleGearRatio));
       }
     }
   }
@@ -94,7 +103,8 @@ public class SwerveConfigTest {
 
     for (JsonNode modNode : swerveDriveJson.path("modules")) {
       File modFile = new File(modulesDir, modNode.asText());
-      assertTrue(modFile.exists(), "\n[FAIL] Referenced module file not found: " + modFile.getPath());
+      assertTrue(
+          modFile.exists(), "\n[FAIL] Referenced module file not found: " + modFile.getPath());
       JsonNode moduleJson = mapper.readTree(modFile);
 
       int driveId = moduleJson.path("drive").path("id").asInt(-1);
