@@ -66,7 +66,10 @@ public class SwerveDriveSubsystem extends SubsystemBase {
         new SwerveDriveConfig()
             .withStartingPose(new Pose2d(3, 3, Rotation2d.kZero))
             .withSubsystem(this)
-            .withGyro(() -> Angle.ofRelativeUnits(m_gyro.getAngle(), Degree))
+            .withGyro(() -> new Rotation3d(
+                Angle.ofRelativeUnits(0, Degree),
+                Angle.ofRelativeUnits(0, Degree),
+                Angle.ofRelativeUnits(m_gyro.getAngle(), Degree)))
             .withGyroInverted(false)
             .withTranslationController(new PIDController(4, 0, 0))
             .withRotationController(new PIDController(1, 0, 0))
@@ -152,7 +155,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    * @return {@link Rotation2d} of the robot's heading.
    */
   public Rotation2d getHeading() {
-    return new Rotation2d(drive.getGyroAngle());
+    return drive.getGyroRotation3d().toRotation2d();
   }
 
   /**
@@ -231,7 +234,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     return drive.drive(
         () ->
             ChassisSpeeds.fromFieldRelativeSpeeds(
-                stream.get(), new Rotation2d(drive.getGyroAngle())));
+                stream.get(), getHeading()));
   }
 
   /**
@@ -280,9 +283,9 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     if (stream != null) {
       SmartDashboard.putNumber(
           "x speed?",
-          ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), new Rotation2d(drive.getGyroAngle()))
+          ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), getHeading())
               .vxMetersPerSecond);
-      SmartDashboard.putNumber("gyro angle", drive.getGyroAngle().in(Degree));
+      SmartDashboard.putNumber("gyro angle", getHeading().getMeasure().in(Degree));
       SmartDashboard.putNumber("streamspeed", stream.get().vxMetersPerSecond);
       SmartDashboard.putNumber("x control val", xval.getAsDouble());
     }
