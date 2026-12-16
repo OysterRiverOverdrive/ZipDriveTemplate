@@ -16,6 +16,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -235,6 +236,16 @@ public class SwerveDriveSubsystem extends SubsystemBase {
         () ->
             ChassisSpeeds.fromFieldRelativeSpeeds(
                 stream.get(), getHeading()));
+  }
+
+  public void setXState() {
+    drive.setSwerveModuleStates(new SwerveModuleState[] {
+      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4)),
+      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4)),
+      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4)),
+      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4))});
+
+    SmartDashboard.putBoolean("set x", true);
   }
 
   /**
