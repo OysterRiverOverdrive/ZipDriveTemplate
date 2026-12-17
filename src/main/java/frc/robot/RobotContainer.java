@@ -8,7 +8,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.robot.Constants.DriveConstants;
 // import frc.robot.auto.*;
 // import frc.robot.auto.plans.*;
@@ -49,7 +48,10 @@ public class RobotContainer {
 
   public RobotContainer() {
     // Declare default command during Teleop Period as TeleopCmd(Driving Command)
-    swerve.setDefaultCommand(swerve.drive(driveStream, cutil.getTriggerValue(Controllers.xbox_rx, 0.05, DriveConstants.joysticks.DRIVER)));
+    swerve.setDefaultCommand(
+        swerve.drive(
+            driveStream,
+            cutil.getTriggerValue(Controllers.xbox_rx, 0.05, DriveConstants.joysticks.DRIVER)));
 
     // Add Auto options to dropdown and push to dashboard
     m_chooser.setDefaultOption("Auto[Rename Me]", auto1);
@@ -72,8 +74,15 @@ public class RobotContainer {
     // https://github.com/OysterRiverOverdrive/Charged-Up-2023-Atlas_Chainsaw/blob/main/src/main/java/frc/robot/RobotContainer.java
     cutil.supplier(Controllers.xbox_rb, DriveConstants.joysticks.DRIVER).onTrue(swerve.zeroGyro());
 
-    cutil.supplier(Controllers.xbox_b, DriveConstants.joysticks.DRIVER)
-      .onTrue(new FunctionalCommand(() -> {}, () -> swerve.setXState(), num -> {}, () -> cutil.Boolsupplier(Controllers.xbox_b, DriveConstants.joysticks.DRIVER), swerve));
+    cutil
+        .supplier(Controllers.xbox_b, DriveConstants.joysticks.DRIVER)
+        .onTrue(
+            new FunctionalCommand(
+                () -> {},
+                () -> swerve.setXState(),
+                num -> {},
+                () -> cutil.Boolsupplier(Controllers.xbox_b, DriveConstants.joysticks.DRIVER),
+                swerve));
   }
 
   public Command getAutonomousCommand() {

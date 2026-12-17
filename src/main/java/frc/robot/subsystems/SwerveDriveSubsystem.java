@@ -16,7 +16,6 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
@@ -67,10 +66,12 @@ public class SwerveDriveSubsystem extends SubsystemBase {
         new SwerveDriveConfig()
             .withStartingPose(new Pose2d(3, 3, Rotation2d.kZero))
             .withSubsystem(this)
-            .withGyro(() -> new Rotation3d(
-                Angle.ofRelativeUnits(0, Degree),
-                Angle.ofRelativeUnits(0, Degree),
-                Angle.ofRelativeUnits(m_gyro.getAngle(), Degree)))
+            .withGyro(
+                () ->
+                    new Rotation3d(
+                        Angle.ofRelativeUnits(0, Degree),
+                        Angle.ofRelativeUnits(0, Degree),
+                        Angle.ofRelativeUnits(m_gyro.getAngle(), Degree)))
             .withGyroInverted(false)
             .withTranslationController(new PIDController(4, 0, 0))
             .withRotationController(new PIDController(1, 0, 0))
@@ -232,19 +233,11 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public Command drive(SwerveInputStream stream, DoubleSupplier xval) {
     this.stream = stream;
     this.xval = xval;
-    return drive.drive(
-        () ->
-            ChassisSpeeds.fromFieldRelativeSpeeds(
-                stream.get(), getHeading()));
+    return drive.drive(() -> ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), getHeading()));
   }
 
   public void setXState() {
-    drive.setSwerveModuleStates(new SwerveModuleState[] {
-      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4)),
-      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4)),
-      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4)),
-      new SwerveModuleState(0, new Rotation2d(- Math.PI / 4))});
-
+    drive.lockPose();
     SmartDashboard.putBoolean("set x", true);
   }
 
@@ -291,12 +284,21 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public void periodic() {
     drive.updateTelemetry();
 
+    SmartDashboard.putNumber("gyro angle", getHeading().getMeasure().in(Degree));
+    SmartDashboard.putNumber("raw navx angle", m_gyro.getAngle());
+
+    for (SwerveModule module : drive.getModules()) {
+      String name = module.getName();
+      SmartDashboard.putNumber(
+          "Swerve/" + name + "/Raw Absolute (deg)", module.getRawAbsoluteEncoderAngle().in(Degree));
+      SmartDashboard.putNumber(
+          "Swerve/" + name + "/Calibrated Angle (deg)", module.getPosition().angle.getDegrees());
+    }
+
     if (stream != null) {
       SmartDashboard.putNumber(
           "x speed?",
-          ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), getHeading())
-              .vxMetersPerSecond);
-      SmartDashboard.putNumber("gyro angle", getHeading().getMeasure().in(Degree));
+          ChassisSpeeds.fromFieldRelativeSpeeds(stream.get(), getHeading()).vxMetersPerSecond);
       SmartDashboard.putNumber("streamspeed", stream.get().vxMetersPerSecond);
       SmartDashboard.putNumber("x control val", xval.getAsDouble());
     }
